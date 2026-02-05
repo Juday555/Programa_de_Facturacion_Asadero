@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Gestionar Pago - Asadero la Murgeon</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <style>
+        /* Estilos específicos para mantener tu estructura de dos columnas pero con los nuevos colores */
+        body { 
+            background-color: var(--negro); 
+            color: white; 
+            display: flex; 
+            flex-direction: column; 
+            height: 100vh; 
+            margin: 0; 
+        }
+        
+        .main-content {
+            display: flex;
+            flex-grow: 1;
+            overflow: hidden;
+            width: 100%;
+        }
+
+        /* Panel Izquierdo: Menú de Productos */
+        .menu-productos { 
+            width: 60%; 
+            padding: 20px; 
+            overflow-y: auto; 
+            border-right: 3px solid var(--vino); 
+            background-color: var(--negro);
+        }
+        .grid-combos { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+        .card-p { 
+            background: white; 
+            color: var(--negro); 
+            padding: 15px; 
+            text-align: center; 
+            font-weight: bold; 
+            cursor: pointer; 
+            border-radius: 8px; 
+            transition: 0.3s; 
+            border: 2px solid var(--gris-borde);
+        }
+        .card-p:hover { background: var(--oro); transform: scale(1.05); }
+
+        /* Panel Derecho: Ticket de Pago */
+        .ticket-pago { 
+            width: 40%; 
+            background: white; 
+            color: var(--negro); 
+            padding: 25px; 
+            display: flex; 
+            flex-direction: column; 
+            border-left: 5px solid var(--vino);
+        }
+        .orden-info { border-bottom: 2px solid var(--negro); padding-bottom: 10px; margin-bottom: 20px; text-align: center; }
+        
+        .item-fijo { display: flex; justify-content: space-between; margin-bottom: 8px; color: #777; font-style: italic; border-bottom: 1px solid #eee; }
+        .item-nuevo { 
+            display: flex; 
+            justify-content: space-between; 
+            margin-bottom: 8px; 
+            font-weight: bold; 
+            color: var(--vino); 
+            background: #fff9c4; 
+            padding: 5px; 
+            border-left: 4px solid var(--oro);
+        }
+        
+        .total-container { border-top: 3px solid var(--negro); padding-top: 15px; margin-top: auto; font-size: 22px; }
+        .btn-pagar { 
+            background: var(--verde-pago, #28a745); 
+            color: white; 
+            border: 2px solid var(--negro); 
+            padding: 15px; 
+            width: 100%; 
+            font-weight: bold; 
+            cursor: pointer; 
+            border-radius: 40px; 
+            margin-top: 20px; 
+            transition: 0.3s;
+        }
+        .btn-pagar:hover { opacity: 0.9; transform: scale(1.02); }
+    </style>
+</head>
+<body>
+    <div class="header-sistema">
+        <img src="{{ url_for('static', filename='img/logo.png') }}" alt="Asadero La Murgeon" class="logo-grande">
+    </div>
+
+    <div class="main-content">
+        <div class="menu-productos">
+            <a href="/pos/pendientes" class="link-salir" style="display: inline-block; margin-bottom: 15px;">← VOLVER A PENDIENTES</a>
+            <h2 style="color: var(--oro); text-align: left;">Añadir Productos Adicionales</h2>
+            <div class="grid-combos">
+                {% for p in productos %}
+                <div class="card-p" onclick="agregarItem('{{ p[1] }}', {{ p[2] }})">
+                    {{ p[1] }}<br>${{ "{:.2f}".format(p[2]) }}
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <div class="ticket-pago">
+            <div class="orden-info">
+                <h3 style="color: var(--vino);">Orden número : {{ orden[0] }}</h3>
+                <p><strong>Detalle de Consumo Actual:</strong></p>
+            </div>
+
+            <div id="contenedor-items" style="flex-grow: 1; overflow-y: auto;">
+                {% for item in detalles %}
+                <div class="item-fijo">
+                    <span>{{ item[0] }}</span>
+                    <span>$ {{ "{:.2f}".format(item[1]) }}</span>
+                </div>
+                {% endfor %}
+                <hr>
+                <div id="lista-nuevos"></div>
+            </div>
+
+            <div class="total-container">
+                <div style="display: flex; justify-content: space-between;">
+                    <span>Total a Pagar:</span> 
+                    <strong>$ <span id="valor-total">{{ "{:.2f}".format(orden[1]) }}</span></strong>
+                </div>
+
+                <button class="btn-pagar" onclick="procesarPago()">MARCAR COMO PAGADO</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // --- TU LÓGICA ORIGINAL SIN CAMBIOS ---
+        let adicionales = [];
+        const totalBase = parseFloat("{{ orden[1] }}");
+        const idVenta = "{{ orden[2] }}";
+
+        function agregarItem(nombre, precio) {
+            adicionales.push({nombre, precio: parseFloat(precio)});
+            actualizarVista();
+        }
+
+        function actualizarVista() {
+            const div = document.getElementById('lista-nuevos');
+            div.innerHTML = '<p style="font-size: 12px; margin: 0; color: var(--vino);">(Nuevos adicionales)</p>';
+            let sumaExtra = 0;
+            adicionales.forEach((item, i) => {
+                sumaExtra += item.precio;
+                div.innerHTML += `
+                    <div class="item-nuevo">
+                        <span>+ ${item.nombre}</span>
+                        <span>$ ${item.precio.toFixed(2)}</span>
+                        <button onclick="eliminarNuevo(${i})" style="border:none; background:none; color:red; cursor:pointer;">(x)</button>
+                    </div>`;
+            });
+            document.getElementById('valor-total').innerText = (totalBase + sumaExtra).toFixed(2);
+        }
+
+        function eliminarNuevo(index) {
+            adicionales.splice(index, 1);
+            actualizarVista();
+        }
+
+        async function procesarPago() {
+            if (adicionales.length > 0) {
+                const totalExtra = parseFloat(document.getElementById('valor-total').innerText) - totalBase;
+                const response = await fetch('/guardar_pedido', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({ 
+                        items: adicionales, 
+                        total: totalExtra, 
+                        id_venta: idVenta 
+                    })
+                });
+                if (!response.ok) return alert("Error al guardar productos adicionales antes del pago.");
+            }
+
+            try {
+                const resConfirmar = await fetch('/pos/confirmar-pago/' + idVenta, {
+                    method: 'POST'
+                });
+
+                if (resConfirmar.ok) {
+                    alert("✅ ¡Pago Procesado! La orden #" + "{{ orden[0] }}" + " ha sido marcada como PAGADA con éxito.");
+                    window.location.href = '/pos/pendientes';
+                } else {
+                    alert("Error al procesar el pago. Intente nuevamente.");
+                }
+            } catch (error) {
+                alert("Error de conexión con el servidor.");
+            }
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Reporte Gerencial - Asadero la Murgeon</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <style>
+        /* Ajustes específicos para el contenedor del reporte gerencial */
+        .contenedor-reporte { 
+            background: white; 
+            color: var(--negro); 
+            padding: 40px; 
+            border-radius: 20px; 
+            max-width: 500px; 
+            margin: auto; 
+            border-top: 10px solid var(--vino); 
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5); 
+        }
+        
+        .total-money { 
+            color: #28a745; 
+            font-size: 26px; 
+            font-weight: bold; 
+        }
+
+        /* Botón de PDF con color rojo institucional para descarga */
+        .btn-pdf { 
+            background: #dc3545; 
+            color: white; 
+            margin-top: 20px; 
+            width: 100%; 
+            padding: 15px; 
+            border-radius: 40px; 
+            border: 2px solid var(--negro); 
+            font-weight: bold; 
+            cursor: pointer; 
+            transition: 0.3s;
+        }
+        
+        .btn-pdf:hover { 
+            background: #b02a37; 
+            transform: scale(1.02);
+        }
+    </style>
+</head>
+<body class="pos-body">
+
+    <div class="header-sistema">
+        <img src="{{ url_for('static', filename='img/logo.png') }}" alt="Asadero La Murgeon" class="logo-login-grande">
+    </div>
+
+    <h1>Reporte de Ventas Gerencial</h1>
+    
+    <div style="text-align: center; margin-bottom: 30px;">
+        <button class="btn-periodo" onclick="location.href='?periodo=dia'">Hoy</button>
+        <button class="btn-periodo" onclick="location.href='?periodo=semana'">Esta Semana</button>
+        <button class="btn-periodo" onclick="location.href='?periodo=mes'">Este Mes</button>
+    </div>
+
+    <div class="contenedor-reporte">
+        <h2 style="margin-top: 0; color: var(--vino);">Resumen: {{ periodo | upper }}</h2>
+        
+        <div class="item-lista">
+            <span>Órdenes realizadas:</span>
+            <strong>{{ cantidad }}</strong>
+        </div>
+        
+        <div class="item-lista">
+            <span>Ingreso Bruto:</span>
+            <span class="total-money">$ {{ "{:.2f}".format(total) }}</span>
+        </div>
+
+        <button class="btn-pdf" onclick="location.href='/gerente/descargar-pdf?periodo={{ periodo }}'">
+            📥 Descargar Libro Diario (PDF)
+        </button>
+
+        <div class="footer-info" style="margin-top: 25px; font-style: italic;">
+            Generado automáticamente desde Azure SQL<br>
+            Fecha de creación del reporte: {{ fecha_creacion }}
+        </div>
+    </div>
+
+    <p style="text-align: center; margin-top: 30px;">
+        <a href="/logout" class="link-salir" style="color: #FF6347;">← CERRAR SESIÓN</a>
+    </p>
+
+</body>
+</html>

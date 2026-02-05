@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Inicio Cajero - Asadero la Murgeon</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <style>
+        /* Ajustes específicos para el menú de botones del cajero */
+        .container-menu {
+            display: flex;
+            flex-direction: column;
+            gap: 25px;
+            width: 100%;
+            max-width: 450px;
+            margin-top: 20px;
+        }
+
+        .btn-pos {
+            background-color: var(--vino);
+            color: white;
+            border: 3px solid var(--negro);
+            padding: 25px;
+            font-size: 20px;
+            font-weight: bold;
+            text-decoration: none;
+            text-align: center;
+            border-radius: 50px;
+            transition: 0.3s;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+            text-transform: uppercase;
+        }
+
+        .btn-pos:hover {
+            background-color: var(--negro);
+            color: var(--oro);
+            border-color: var(--vino);
+            transform: scale(1.03);
+        }
+
+        h2 {
+            color: var(--oro);
+            margin-bottom: 30px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+        }
+    </style>
+</head>
+<body class="pos-body">
+
+    <div class="header-sistema">
+        <img src="{{ url_for('static', filename='img/logo.png') }}" alt="Asadero La Murgeon" class="logo-login-grande">
+    </div>
+
+    <div class="container-card" style="max-width: 550px; text-align: center;">
+        <h2>Panel de Control - Caja</h2>
+        
+        <div class="container-menu">
+            <a href="/pos/pendientes" class="btn-pos">Ver Ordenes Pendientes</a>
+            
+            <a href="/pos/nuevo-pedido" class="btn-pos">Generar Nuevo Pedido</a>
+        </div>
+    </div>
+
+    <p style="text-align: center; margin-top: 30px;">
+        <a href="/logout" class="link-salir" style="font-size: 18px;">← CERRAR SESIÓN</a>
+    </p>
+
+</body>
+</html>

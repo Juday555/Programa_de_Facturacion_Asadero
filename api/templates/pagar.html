@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Pagar Orden - Asadero la Murgeon</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body class="pos-body">
+
+    <div class="header-sistema">
+        <img src="{{ url_for('static', filename='img/logo.png') }}" alt="Asadero La Murgeon" class="logo-grande">
+    </div>
+
+    <div class="wide-container">
+        
+        <div class="menu-productos">
+            <h2 style="color: var(--oro);">Añadir Adicionales</h2>
+            <div class="grid-combos">
+                {% for p in productos %}
+                <div class="card-p" onclick="agregarNuevo('{{ p[1] }}', {{ p[2] }})">
+                    {{ p[1] }}<br>${{ "{:.2f}".format(p[2]) }}
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <div class="ticket-pago">
+            <div class="orden-info">
+                <h3>Orden número : {{ orden[0] }}</h3>
+            </div>
+
+            <div id="contenedor-items" style="flex-grow: 1; overflow-y: auto;">
+                <div class="lista-fija">
+                    <p><strong>Productos ya entregados:</strong></p>
+                    {% for item in detalles %}
+                    <div class="item-fijo">
+                        <span>{{ item[0] }}</span> 
+                        <span>$ {{ "{:.2f}".format(item[1]) }}</span>
+                    </div>
+                    {% endfor %}
+                </div>
+                <hr>
+                <div id="nuevos-items">
+                    </div>
+            </div>
+
+            <div class="total-container">
+                <div style="display: flex; justify-content: space-between; font-size: 22px; font-weight: bold; margin-bottom: 15px;">
+                    <span>Total Final:</span> 
+                    <strong>$ <span id="total-final">{{ "{:.2f}".format(orden[1]) }}</span></strong>
+                </div>
+
+                <button class="btn-pagar" onclick="procesarPagoFinal()">MARCAR COMO PAGADO</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let adicionales = [];
+        const totalBase = parseFloat("{{ orden[1] }}");
+        const idVenta = "{{ orden[2] }}";
+
+        function agregarNuevo(nombre, precio) {
+            adicionales.push({nombre, precio: parseFloat(precio)});
+            renderizar();
+        }
+
+        function renderizar() {
+            const div = document.getElementById('nuevos-items');
+            div.innerHTML = '<p style="font-size: 12px; margin: 0; color: var(--vino);">(Nuevos productos)</p>';
+            let sumaAdicional = 0;
+            adicionales.forEach((item, i) => {
+                sumaAdicional += item.precio;
+                div.innerHTML += `
+                    <div class="item-nuevo">
+                        <span>+ ${item.nombre}</span>
+                        <span>$ ${item.precio.toFixed(2)}</span>
+                    </div>`;
+            });
+            document.getElementById('total-final').innerText = (totalBase + sumaAdicional).toFixed(2);
+        }
+
+        async function procesarPagoFinal() {
+            // Guardar adicionales si existen antes de cerrar la caja
+            if (adicionales.length > 0) {
+                const totalExtra = parseFloat(document.getElementById('total-final').innerText) - totalBase;
+                const response = await fetch('/guardar_pedido', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({ 
+                        items: adicionales, 
+                        total: totalExtra, 
+                        id_venta: idVenta 
+                    })
+                });
+                if (!response.ok) return alert("Error al guardar adicionales.");
+            }
+
+            // Confirmar pago en Azure SQL y mostrar aviso de éxito
+            const resConfirmar = await fetch('/pos/confirmar-pago/' + idVenta, { method: 'POST' });
+            if (resConfirmar.ok) {
+                alert("✅ ¡Pago Procesado! Orden #" + "{{ orden[0] }}" + " pagada.");
+                window.location.href = '/pos/pendientes';
+            }
+        }
+    </script>
+</body>
+</html>

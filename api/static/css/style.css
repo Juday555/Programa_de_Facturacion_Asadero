@@ -1,0 +1,186 @@
+/* Paleta Institucional: Vino (#800000), Negro (#1a1a1a), Gris (#dcdcdc) */
+:root {
+    --vino: #800000;
+    --vino-hover: #a00000;
+    --negro: #1a1a1a;
+    --gris-fondo: #f4f4f4;
+    --gris-borde: #dcdcdc;
+    --blanco: #ffffff;
+    --oro: #FFD700;
+    --verde-pago: #28a745;
+}
+
+body {
+    background-color: var(--negro); /* Fondo oscuro para resaltar el logo */
+    color: var(--negro);
+    font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    min-height: 100vh;
+}
+
+/* --- ENCABEZADO CON LOGO GRANDE --- */
+.header-sistema {
+    text-align: center;
+    padding: 20px 0;
+    width: 100%;
+}
+
+.logo-grande {
+    width: 250px;
+    filter: drop-shadow(0px 0px 10px rgba(255, 255, 255, 0.2));
+    transition: transform 0.3s;
+}
+
+.logo-grande:hover {
+    transform: scale(1.05);
+}
+
+/* --- CONTENEDORES PRINCIPALES (CARDS) --- */
+.container-card {
+    background: var(--blanco);
+    padding: 30px;
+    border-radius: 15px;
+    border-top: 10px solid var(--vino); /* Detalle vino superior */
+    box-shadow: 0 15px 35px rgba(0,0,0,0.5);
+    width: 90%;
+    max-width: 500px;
+    margin-bottom: 30px;
+}
+
+/* Estilo para pantallas anchas como POS o Gestionar Pago */
+.wide-container {
+    max-width: 1200px;
+    display: flex;
+    height: 80vh;
+    padding: 0;
+    overflow: hidden;
+}
+
+/* --- ELEMENTOS DE FORMULARIO --- */
+h1, h2, h3 {
+    color: var(--vino);
+    text-align: center;
+    margin-top: 0;
+}
+
+input {
+    width: 100%;
+    padding: 12px;
+    margin: 10px 0;
+    border: 2px solid var(--gris-borde);
+    border-radius: 8px;
+    box-sizing: border-box;
+    font-size: 16px;
+}
+
+input:focus {
+    border-color: var(--vino);
+    outline: none;
+}
+
+/* --- BOTONES --- */
+.btn-vino {
+    background-color: var(--vino);
+    color: var(--blanco);
+    border: none;
+    padding: 15px;
+    width: 100%;
+    font-weight: bold;
+    font-size: 16px;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: 0.3s;
+    text-transform: uppercase;
+}
+
+.btn-vino:hover {
+    background-color: var(--vino-hover);
+    transform: translateY(-2px);
+}
+
+.btn-pagar {
+    background-color: var(--verde-pago);
+    color: var(--blanco);
+    border: 3px solid #1e7e34;
+}
+
+/* --- TABLAS Y LISTAS (TIPO LIBRO DIARIO) --- */
+.item-lista {
+    display: flex;
+    justify-content: space-between;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--gris-borde);
+}
+
+.item-fijo { color: #888; font-style: italic; }
+.item-nuevo { font-weight: bold; color: var(--negro); border-left: 4px solid var(--oro); padding-left: 10px; }
+
+/* --- FOOTER Y ENLACES --- */
+.footer-info {
+    font-size: 12px;
+    color: #666;
+    text-align: center;
+    margin-top: 20px;
+}
+
+.link-salir {
+    color: var(--oro);
+    text-decoration: none;
+    font-weight: bold;
+    margin-top: 10px;
+}
+/* Estilos específicos para la pantalla de Login */
+.login-body {
+    background-color: var(--negro);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+}
+
+.logo-login-grande {
+    width: 500px; /* Tamaño solicitado por el usuario */
+    margin-bottom: 30px;
+    filter: drop-shadow(0px 0px 15px rgba(255, 255, 255, 0.1));
+    transition: transform 0.3s ease;
+}
+
+.logo-login-grande:hover {
+    transform: scale(1.05);
+}
+
+.login-card {
+    background: var(--blanco);
+    padding: 40px;
+    border-radius: 15px;
+    border-top: 10px solid var(--vino);
+    width: 380px;
+    text-align: center;
+    box-shadow: 0 20px 40px rgba(0,0,0,0.6);
+}
+
+.btn-login {
+    background-color: var(--vino);
+    color: var(--blanco);
+    border: none;
+    padding: 15px;
+    width: 100%;
+    font-weight: bold;
+    font-size: 18px;
+    border-radius: 8px;
+    cursor: pointer;
+    box-shadow: 0 4px 0 #5a0000;
+    transition: 0.3s;
+}
+
+.btn-login:hover {
+    background-color: var(--vino-hover);
+    transform: translateY(-2px);
+    box-shadow: 0 6px 0 #5a0000;
+}
+
+.link-salir:hover { text-decoration: underline; }

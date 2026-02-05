@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <style>
+        body { font-family: Arial, sans-serif; color: #333; margin: 10px; }
+        
+        /* Tabla para alinear logo y texto a la misma altura */
+        .header-table {
+            width: 100%;
+            border: none;
+            border-bottom: 3px solid #800000; /* Línea vino institucional */
+            margin-bottom: 20px;
+        }
+        
+        .header-table td {
+            border: none;
+            padding: 10px;
+            vertical-align: middle; /* Alineación vertical al centro */
+        }
+
+        .logo-pdf { 
+            width: 400px; 
+            height: auto;
+            display: block;
+        }
+
+        .header-text { 
+            text-align: right; 
+        }
+        
+        .header-text h2 { 
+            margin: 0; 
+            color: #800000; 
+            font-size: 22px; 
+            text-transform: uppercase;
+        }
+        
+        .header-text h3 { 
+            margin: 5px 0; 
+            font-size: 16px; 
+            color: #333; 
+        }
+
+        /* Estilos de la tabla de datos */
+        table.datos { width: 100%; border-collapse: collapse; margin-top: 10px; }
+        table.datos th, table.datos td { border: 1px solid #ccc; padding: 8px; text-align: left; font-size: 12px; }
+        table.datos th { background-color: #1a1a1a; color: white; }
+        
+        .total-row { font-weight: bold; background-color: #f4f4f4; }
+        .footer { margin-top: 30px; font-size: 10px; text-align: center; color: #777; border-top: 1px solid #eee; padding-top: 10px; }
+    </style>
+</head>
+<body>
+    <table class="header-table">
+        <tr>
+            <td style="width: 30%;">
+                <img src="{{ logo_data }}" class="logo-pdf" alt="Logo">
+            </td>
+            <td class="header-text" style="width: 70%;">
+                <h2>ASADERO LA MURGEON</h2>
+                <h3>Libro Diario de Ventas - {{ periodo | upper }}</h3>
+                <p style="margin: 0; font-size: 13px;"><strong>Fecha de Emisión:</strong> {{ fecha }}</p>
+            </td>
+        </tr>
+    </table>
+
+    <table class="datos">
+        <thead>
+            <tr>
+                <th>Orden #</th>
+                <th>Fecha y Hora</th>
+                <th>Método de Pago</th>
+                <th>Monto Total</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for m in movimientos %}
+            <tr>
+                <td>{{ m[0] }}</td>
+                <td>{{ m[2].strftime('%d/%m/%Y %H:%M') }}</td>
+                <td>{{ m[3] }}</td>
+                <td style="text-align: right;">$ {{ "{:.2f}".format(m[1]) }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+        <tfoot>
+            <tr class="total-row">
+                <td colspan="3" style="text-align: right;">TOTAL RECAUDADO EN EL PERIODO:</td>
+                <td style="text-align: right;">$ {{ "{:.2f}".format(total) }}</td>
+            </tr>
+        </tfoot>
+    </table>
+
+    <div class="footer">
+        Generado automáticamente por el Sistema de Gestión UPS 2026<br>
+        Infraestructura Cloud: Azure SQL Database - Reporte de Auditoría Gerencial
+    </div>
+</body>
+</html>

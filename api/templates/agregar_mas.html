@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Agregar a Orden - Asadero la Murgeon</title>
+    <style>
+        body { background-color: #001f3f; color: white; font-family: sans-serif; margin: 0; display: flex; height: 100vh; }
+        .menu-container { width: 60%; padding: 20px; overflow-y: auto; border-right: 3px solid #FFD700; }
+        .grid-productos { display: grid; grid-template-columns: repeat(3, 1fr); gap: 15px; }
+        .card-producto { background: white; color: #001f3f; border: 3px solid black; padding: 15px; text-align: center; font-weight: bold; cursor: pointer; border-radius: 10px; }
+        .factura-container { width: 40%; padding: 25px; background: white; color: black; display: flex; flex-direction: column; }
+        .item-fijo { display: flex; justify-content: space-between; margin-bottom: 8px; color: #888; font-style: italic; }
+        .item-nuevo { display: flex; justify-content: space-between; margin-bottom: 8px; font-weight: bold; color: #001f3f; }
+        .total-box { border-top: 3px solid black; padding-top: 15px; font-size: 22px; font-weight: bold; }
+        .btn-confirmar { background: #FFD700; border: 3px solid black; padding: 15px; width: 100%; font-weight: bold; cursor: pointer; margin-top: auto; border-radius: 40px; }
+    </style>
+</head>
+<body>
+    <div class="menu-container">
+        <h2 style="color: #FFD700;">Añadir adicionales</h2>
+        <div class="grid-productos">
+            {% for p in productos %}
+            <div class="card-producto" onclick="añadirNuevo('{{ p[1] }}', {{ p[2] }})">{{ p[1] }}<br>${{ "{:.2f}".format(p[2]) }}</div>
+            {% endfor %}
+        </div>
+    </div>
+    <div class="factura-container">
+        <h3>Orden número : {{ orden[0] }}</h3>
+        <div class="lista-productos">
+            {% for item in detalles %}
+            <div class="item-fijo"><span>{{ item[0] }}</span> <span>$ {{ "{:.2f}".format(item[1]) }}</span></div>
+            {% endfor %}
+            <hr><div id="nuevos-items"></div>
+        </div>
+        <div class="total-box">
+            <div style="display: flex; justify-content: space-between;">
+                <span>Total:</span> <span>$ <span id="total-dinamico">{{ "{:.2f}".format(orden[1]) }}</span></span>
+            </div>
+            <button class="btn-confirmar" onclick="guardarCambios()">Confirmar Adicionales</button>
+        </div>
+    </div>
+
+    <script>
+        let adicionales = [], totalBase = parseFloat("{{ orden[1] }}"), idVenta = "{{ orden[2] }}";
+        function añadirNuevo(nombre, precio) { adicionales.push({nombre, precio}); renderizar(); }
+        function renderizar() {
+            const div = document.getElementById('nuevos-items');
+            div.innerHTML = '';
+            let suma = 0;
+            adicionales.forEach((item, i) => {
+                suma += item.precio;
+                div.innerHTML += `<div class="item-nuevo"><span>+ ${item.nombre}</span><span>$ ${item.precio.toFixed(2)}</span><button onclick="adicionales.splice(${i},1);renderizar();" style="color:red;border:none;background:none;cursor:pointer;">(x)</button></div>`;
+            });
+            document.getElementById('total-dinamico').innerText = (totalBase + suma).toFixed(2);
+        }
+        async function guardarCambios() {
+            if (adicionales.length === 0) return alert("Sin cambios");
+            const res = await fetch('/guardar_pedido', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({ items: adicionales, total: parseFloat(document.getElementById('total-dinamico').innerText) - totalBase, id_venta: idVenta })
+            });
+            if (res.ok) { alert("Orden actualizada"); window.location.href = '/pos/gestionar-pago/' + idVenta; }
+        }
+    </script>
+</body>
+</html>

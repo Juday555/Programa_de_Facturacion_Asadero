@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>POS - Asadero la Murgeon</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <style>
+        /* Ajustes específicos para la cuadrícula de productos del POS */
+        .grid-productos { 
+            display: grid; 
+            grid-template-columns: repeat(3, 1fr); 
+            gap: 15px; 
+            margin-top: 15px;
+        }
+        
+        .card-producto { 
+            background: white; 
+            color: var(--negro); 
+            border: 2px solid var(--gris-borde); 
+            padding: 15px; 
+            text-align: center; 
+            font-weight: bold; 
+            cursor: pointer; 
+            border-radius: 10px; 
+            transition: 0.2s; 
+        }
+
+        .card-producto:active { 
+            transform: scale(0.95); 
+            background: var(--oro); 
+        }
+
+        .card-producto:hover {
+            border-color: var(--vino);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+
+        /* Contenedor del ticket lateral */
+        .resumen-ticket {
+            background: white;
+            color: var(--negro);
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            border-left: 5px solid var(--vino);
+        }
+
+        .item-pedido { 
+            display: flex; 
+            justify-content: space-between; 
+            margin-bottom: 10px; 
+            border-bottom: 1px solid var(--gris-borde); 
+            padding-bottom: 5px; 
+        }
+    </style>
+</head>
+<body class="pos-body">
+
+    <div class="header-sistema">
+        <img src="{{ url_for('static', filename='img/logo.png') }}" alt="Asadero La Murgeon" class="logo-login-grande">
+    </div>
+
+    <div class="wide-container" style="background: var(--gris-fondo); height: 70vh;">
+        
+        <div class="productos-container" style="width: 65%; padding: 20px; overflow-y: auto;">
+            <a href="/pos" class="link-salir" style="color: var(--vino); display: block; margin-bottom: 10px;">← REGRESAR AL MENÚ</a>
+            <h2 style="text-align: left; color: var(--vino);">Menú de Productos</h2>
+            <div class="grid-productos">
+                {% for p in productos %}
+                <div class="card-producto" onclick="agregarAlPedido('{{ p[1] }}', {{ p[2] }})">
+                    {{ p[1] }}<br>
+                    <span style="color: var(--vino);">$ {{ "{:.2f}".format(p[2]) }}</span>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <div class="resumen-ticket" style="width: 35%;">
+            <h3 style="border-bottom: 2px solid var(--vino); padding-bottom: 10px;">Orden # <span id="num-orden">...</span></h3>
+            
+            <div id="lista-items" style="flex-grow: 1; overflow-y: auto; margin-bottom: 15px;">
+                </div>
+            
+            <div style="border-top: 3px solid var(--negro); padding-top: 15px;">
+                <h4 style="display: flex; justify-content: space-between; margin-bottom: 20px;">
+                    <span>Total:</span>
+                    <span style="color: #28a745;">$ <span id="total-venta">0.00</span></span>
+                </h4>
+                <button class="btn-vino" onclick="enviarPedido()">Emitir Ticket de Orden</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let carrito = [];
+        let total = 0;
+
+        function agregarAlPedido(nombre, precio) {
+            carrito.push({nombre, precio});
+            actualizarInterfaz();
+        }
+
+        function actualizarInterfaz() {
+            const lista = document.getElementById('lista-items');
+            lista.innerHTML = '';
+            total = 0;
+            carrito.forEach((item, index) => {
+                total += item.precio;
+                lista.innerHTML += `
+                    <div class="item-pedido">
+                        <span>${item.nombre}</span>
+                        <span>$${item.precio.toFixed(2)}</span>
+                        <button onclick="eliminar(${index})" style="color:red; border:none; background:none; cursor:pointer; font-weight:bold;">x</button>
+                    </div>`;
+            });
+            document.getElementById('total-venta').innerText = total.toFixed(2);
+        }
+
+        function eliminar(index) {
+            carrito.splice(index, 1);
+            actualizarInterfaz();
+        }
+
+        async function enviarPedido() {
+            if (carrito.length === 0) return alert("El pedido está vacío.");
+
+            try {
+                // Registro de la transacción en Azure SQL
+                const response = await fetch('/guardar_pedido', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({ items: carrito, total: total })
+                });
+
+                const resultado = await response.json();
+
+                if (response.ok) {
+                    // Actualización dinámica del número de orden asignado por el servidor
+                    document.getElementById('num-orden').innerText = resultado.num_orden;
+                    
+                    alert("✅ Orden #" + resultado.num_orden + " generada correctamente.");
+                    
+                    // Reinicio de la interfaz para el siguiente cliente
+                    carrito = [];
+                    actualizarInterfaz();
+                } else {
+                    alert("Error: " + resultado.message);
+                }
+            } catch (err) {
+                console.error(err);
+                alert("Error de conexión con el servidor.");
+            }
+        }
+    </script>
+</body>
+</html>

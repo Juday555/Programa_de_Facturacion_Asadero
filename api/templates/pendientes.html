@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Pedidos Pendientes - Asadero la Murgeon</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <style>
+        /* Ajustes específicos para las tarjetas de órdenes */
+        .grid-pendientes {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            width: 100%;
+            margin-top: 20px;
+        }
+        
+        .card-orden { 
+            background: white; 
+            color: var(--negro); 
+            border-left: 10px solid var(--vino); 
+            padding: 20px; 
+            margin: 10px auto; 
+            width: 80%; 
+            max-width: 600px;
+            display: flex; 
+            justify-content: space-between; 
+            align-items: center; 
+            border-radius: 8px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+        }
+
+        .numero-orden {
+            font-size: 20px;
+            font-weight: bold;
+            color: var(--negro);
+        }
+
+        .btn-gestionar {
+            background-color: var(--negro);
+            color: var(--oro);
+            border: 2px solid var(--vino);
+            padding: 10px 25px;
+            font-weight: bold;
+            text-decoration: none;
+            border-radius: 5px;
+            transition: 0.3s;
+        }
+
+        .btn-gestionar:hover {
+            background-color: var(--vino);
+            color: white;
+        }
+    </style>
+</head>
+<body class="pos-body">
+
+    <div class="header-sistema">
+        <img src="{{ url_for('static', filename='img/logo.png') }}" alt="Asadero La Murgeon" class="logo-login-grande">
+    </div>
+
+    <div class="container-card" style="max-width: 800px; width: 90%;">
+        <h2>Pedidos Pendientes de Pago</h2>
+        
+        <div class="grid-pendientes">
+            {% for orden in ordenes %}
+            <div class="card-orden">
+                <span class="numero-orden">Orden N°: {{ orden[1] }}</span>
+                <a href="/pos/gestionar-pago/{{ orden[0] }}" class="btn-gestionar">Gestionar Pago</a>
+            </div>
+            {% else %}
+            <p style="color: #666; font-style: italic;">No hay órdenes pendientes para hoy.</p>
+            {% endfor %}
+        </div>
+    </div>
+
+    <p style="text-align: center; margin-top: 20px;">
+        <a href="/pos" class="link-salir">← REGRESAR AL INICIO</a>
+    </p>
+
+</body>
+</html>
